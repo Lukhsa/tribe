@@ -1,0 +1,20 @@
+{
+  "name": "tribe-island",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "node --test tests/*.test.js",
+    "check": "node --check src/main.js && node --check src/sim.js && node --check src/world.js",
+    "package": "npm run build && node scripts/package.mjs"
+  },
+  "dependencies": {
+    "three": "^0.181.2"
+  },
+  "devDependencies": {
+    "vite": "^6.4.1"
+  }
+}

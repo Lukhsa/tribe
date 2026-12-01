@@ -1,0 +1,15 @@
+import {readFile,writeFile,mkdir,readdir} from 'node:fs/promises';
+import path from 'node:path';
+const root=path.resolve(import.meta.dirname,'..');
+let html=await readFile(path.join(root,'dist/index.html'),'utf8');
+const jsFile=html.match(/<script[^>]+src="([^"]+)"[^>]*><\/script>/)?.[1];
+const cssFile=html.match(/<link[^>]+href="([^"]+\.css)"[^>]*>/)?.[1];
+if(!jsFile||!cssFile)throw new Error('Build output did not contain the expected script and stylesheet.');
+const favicon='data:image/svg+xml,'+encodeURIComponent(await readFile(path.join(root,'public/favicon.svg'),'utf8'));
+let js=await readFile(path.join(root,'dist',jsFile),'utf8');
+js=js.replaceAll('/favicon.svg',favicon).replaceAll('</script','<\\/script');
+const css=await readFile(path.join(root,'dist',cssFile),'utf8');
+html=html.replace(/<script[^>]+src="[^"]+"[^>]*><\/script>/,()=>`<script type="module">${js}</script>`).replace(/<link[^>]+href="[^"]+\.css"[^>]*>/,()=>`<style>${css}</style>`).replaceAll('/favicon.svg',favicon);
+await mkdir(path.join(root,'release'),{recursive:true});
+await writeFile(path.join(root,'release/Tribe.html'),html);
+console.log('Created release/Tribe.html — a self-contained, offline browser game.');
